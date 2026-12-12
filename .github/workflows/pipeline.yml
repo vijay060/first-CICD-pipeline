@@ -1,0 +1,41 @@
+name: Basic CI/CD Pipeline
+
+# Trigger the pipeline on pushes or PRs to main
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # Stage 1: Continuous Integration (Test)
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python -m unittest discover
+
+  # Stage 2: Continuous Delivery (Build & Simulate Deploy)
+  build-and-deploy:
+    needs: test # Blocks deployment if tests fail
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t cicd-demo:latest .
+
+      - name: Simulate Deployment
+        run: |
+          echo "Tests passed and Docker image built!"
+          docker run --rm cicd-demo:latest
